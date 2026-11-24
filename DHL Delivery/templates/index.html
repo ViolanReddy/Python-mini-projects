@@ -17,8 +17,8 @@
 
             <nav>
                 <a href="/" class="active">Dashboard</a>
-                <a href="#">Customer</a>
-                <a href="#">Register Parcels</a>
+                <a href="{{ url_for('customers') }}">Customer</a>
+                <a href="{{ url_for('parcels') }}">Register Parcels</a>
                 <a href="#">Shipment</a>
                 <a href="#">Waybills</a>
                 <a href="#">Vehicles</a>
@@ -80,16 +80,16 @@
 
                 <div class="action-button">
 
-                    <a href="#" class="action-button">
+                    <a href="{{ url_for('parcels') }}" class="action-button">
                         + Register New Parcel
                     </a>
 
-                    <a href="#" class="action-button secondary">
+                    <a href="{{ url_for('customers') }}" class="action-button secondary">
                         + Register Customer
                     </a>
 
-                    <a href="#" class="action-button secondary">
-                        View waybills
+                    <a href="{{ url_for('parcels') }}" class="action-button secondary">
+                        View Registered Parcels
                     </a>
                 </div>
 

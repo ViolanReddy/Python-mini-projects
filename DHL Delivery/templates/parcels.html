@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DHL | Parcel Registration</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h1>DHL</h1>
+            <p>Parcel Management</p>
+        </div>
+
+        <nav>
+            <a href="/">Dashboard</a>
+            <a href="/customers">Customers</a>
+            <a href="/parcels" class="active">Register Parcel</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Cape Town Branch</p>
+            <small>Delivery Management System</small>
+        </div>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Parcel Registration</h2>
+                <p>Capture a new parcel for delivery</p>
+            </div>
+
+        </header>
+
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <section class="form-section">
+
+            <h2>Parcel Information</h2>
+
+            <p>Enter the customer's parcel and delivery information.</p>
+
+
+            <form method="POST" action="{{ url_for('parcels') }}">
+
+                <div class="form-grid">
+
+
+                    <div class="form-group full-width">
+
+                        <label>Select Customer *</label>
+
+                        <select name="customer_id" required>
+
+                            <option value="">Choose a registered customer</option>
+
+                            {% for customer in customers %}
+
+                            <option value="{{ customer.id }}">
+
+                                {{ customer.first_name }}
+                                {{ customer.last_name }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group full-width">
+
+                        <label>Parcel Description *</label>
+
+                        <input
+                            type="text"
+                            name="description"
+                            placeholder="e.g. Electronic equipment"
+                            maxlength="200"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Parcel Weight (KG) *</label>
+
+                        <input
+                            type="number"
+                            name="weight"
+                            placeholder="Enter weight"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Destination *</label>
+
+                        <input
+                            type="text"
+                            name="destination"
+                            placeholder="e.g. Cape Town"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>Delivery Distance (KM) *</label>
+
+                        <input
+                            type="number"
+                            name="distance"
+                            placeholder="Enter distance"
+                            min="0.01"
+                            max="1000"
+                            step="0.01"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="submit-button">
+
+                    Register Parcel
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Registered Parcels -->
+
+        <section class="form-section">
+
+            <h2>Registered Parcels</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Parcel ID</th>
+                            <th>Customer</th>
+                            <th>Description</th>
+                            <th>Weight</th>
+                            <th>Destination</th>
+                            <th>Distance</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for parcel in parcels %}
+
+                        <tr>
+
+                            <td>{{ parcel.id }}</td>
+
+                            <td>
+                                {{ parcel.first_name }}
+                                {{ parcel.last_name }}
+                            </td>
+
+                            <td>{{ parcel.description }}</td>
+
+                            <td>{{ parcel.weight }} kg</td>
+
+                            <td>{{ parcel.destination }}</td>
+
+                            <td>{{ parcel.distance }} km</td>
+
+                            <td>
+                                <span class="status pending">
+                                    {{ parcel.status }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7">No parcels registered yet.</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

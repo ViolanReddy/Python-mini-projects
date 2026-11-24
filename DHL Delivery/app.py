@@ -1,7 +1,271 @@
-from flask import Flask, render_template, request
+import os
+import sqlite3
+from flask import (
+    Flask, 
+    render_template, 
+    request, 
+    redirect,
+    url_for,
+    flash 
+)
 
 app = Flask(__name__)
 
+app.secret_key = "dhl-development-secret-key"
+
+#Database configuration
+DATABASE = os.path.join(app.instance_path, "dhl.db")
+
+#DATABASE CONNECTION
+def get_db():
+    connection = sqlite3.connect(DATABASE)
+
+    connection.row_factory = sqlite3.Row
+
+    connection.execute("PRAGMA foreign_keys = ON")
+
+    return connection
+
+#CREATE DATABASE TABLES
+def init_db():
+    os.makedirs(app.instance_path, exist_ok=True)
+
+    connection = get_db()
+
+    connection.executescript("""
+        CREATE TABLE IF NOT EXISTS customers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            first_name TEXT NOT NULL,
+            last_name TEXT NOT NULL,
+            phone TEXT NOT NULL,
+            email TEXT,
+            address TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS parcels (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            customer_id INTEGER NOT NULL,
+            description TEXT NOT NULL,
+            weight REAL NOT NULL,
+            destination TEXT NOT NULL,
+            distance REAL NOT NULL,
+            status TEXT DEFAULT 'Pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (customer(id))
+                REFERENCES customer(id)
+        );
+    """)
+
+    connection.commit()
+
+    connection.close()
+
+#DASHBOARD
+@app.route("/")
+def home():
+
+    connection = get_db()
+
+    total_parcels = connection.execute(
+        "SELECT COUNT(*) FROM parcels"
+    ).fetchone()[0]
+
+    pending_deliveries = connection.execute(
+        "SELECT COUNT(*) FROM parcels WHERE status = 'Pending'"
+    ).fetchone()[0]
+
+    completed_deliveries = connection.execute(
+        "SELECT COUNT(*) FROM parcels WHERE status = 'Delivered'"
+    ).fetchone()[0]
+
+    recent_shipments = connection.execute("""
+        SELECT
+            parcels.id,
+            customers.first_name,
+            customers.last_name,
+            parcels.destination,
+            parcels.weight,
+            parcels.status
+
+        FROM parcels
+
+        JOIN customers
+        ON parcels.customer_id = customers.id
+
+        ORDER BY parcels.id DESC
+
+        LIMIT 5
+    """).fetchall()
+
+    connection.close()
+
+    dashboard_stats = {
+        "total_parcels": total_parcels,
+        "pending_deliveries": pending_deliveries,
+        "completed_deliveries": completed_deliveries,
+        "vehicles_available": 0
+    }
+
+    return render_template(
+        "index.html",
+        stats=dashboard_stats,
+        shipments=recent_shipments
+    )
+
+#CUSTOMER REGISTRATION
+@app.route("/customers", methods=["GET", "POST"])
+def customers():
+    if request.method == "POST":
+
+        first_name = request.form.get("first_name", "").strip()
+        last_name = request.form.get("last_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        email = request.form.get("email", "").strip()
+        address = request.form.get("address", "").strip()
+
+        if not all([first_name, last_name, phone, address]):
+
+            flash("Please complete all required fields.", "error")
+
+            return redirect(url_for("customers"))
+
+        connection = get_db()
+
+        connection.execute("""
+            INSERT INTO customers
+            (first_name, last_name, phone, email, address)
+
+            VALUES (?, ?, ?, ?, ?)
+        """, (first_name, last_name, phone, email, address))
+
+        connection.commit()
+
+        connection.close()
+
+        flash("Customer successfully registered!", "success")
+
+        return redirect(url_for("customers"))
+
+    connection = get_db()
+
+    customer_list = connection.execute("""
+        SELECT * FROM customers
+        ORDER BY id DESC
+    """).fetchall()
+
+    connection.close()
+
+    return render_template(
+        "customers.html",
+        customers=customer_list
+    )
+
+#PARCEL REGISTRATION
+@app.route("/parcels", methods=["GET", "POST"])
+def parcels():
+    if request.method == "POST":
+
+        customer_id = request.form.get("customer_id", "").strip()
+        description = request.form.get("description", "").strip()
+        destination = request.form.get("destination", "").strip()
+
+        try:
+            weight = float(request.form.get("weight", ""))
+            distance = float(request.form.get("distance", ""))
+
+            if weight <= 0 or distance <= 0:
+                raise ValueError
+
+        except ValueError:
+
+            flash(
+                "Please enter valid positive numbers for weight and distance.",
+                "error"
+            )
+
+            return redirect(url_for("parcels"))
+
+        if distance > 1000:
+
+            flash(
+                "Parcels cannot be transported more than 1000 km.",
+                "error"
+            )
+
+            return redirect(url_for("parcels"))
+
+        if not all([customer_id, description, destination]):
+
+            flash("Please complete all required fields.", "error")
+
+            return redirect(url_for("parcels"))
+
+        connection = get_db()
+
+        customer = connection.execute(
+            "SELECT id FROM customers WHERE id = ?",
+            (customer_id,)
+        ).fetchone()
+
+        if customer is None:
+
+            connection.close()
+
+            flash("Please select a valid customer.", "error")
+
+            return redirect(url_for("parcels"))
+
+        connection.execute("""
+            INSERT INTO parcels
+            (customer_id, description, weight, destination, distance)
+
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            customer_id,
+            description,
+            weight,
+            destination,
+            distance
+        ))
+
+        connection.commit()
+
+        connection.close()
+
+        flash("Parcel successfully registered!", "success")
+
+        return redirect(url_for("parcels"))
+
+    connection = get_db()
+
+    customer_list = connection.execute("""
+        SELECT * FROM customers
+        ORDER BY first_name
+    """).fetchall()
+
+    parcel_list = connection.execute("""
+        SELECT
+            parcels.*,
+            customers.first_name,
+            customers.last_name
+
+        FROM parcels
+
+        JOIN customers
+        ON parcels.customer_id = customers.id
+
+        ORDER BY parcels.id DESC
+    """).fetchall()
+
+    connection.close()
+
+    return render_template(
+        "parcels.html",
+        customers=customer_list,
+        parcels=parcel_list
+    )
+"""
 @app.route("/")
 def home():
     dashboard_stats = {
@@ -48,7 +312,7 @@ def home():
         stats=dashboard_stats,
         shipments=recent_shipments
     )
-
+"""
 
 if __name__ == "__main__":
     app.run(debug=True)
