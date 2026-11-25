@@ -116,13 +116,19 @@
                         </thead>
 
                         <tbody>
-
                             {% for shipment in shipments %}
+
                             <tr>
-                                <td>{{ shipment.Waybill }}</td>
-                                <td>{{ shipment.customer }}</td>
+                                <td>DHL{{ "%05d"|format(shipment.id) }}</td>
+
+                                <td>
+                                    {{ shipment.first_name }}
+                                    {{ shipment.last_name }}
+                                </td>
+
                                 <td>{{ shipment.destination }}</td>
-                                <td>{{ shipment.weight }}</td>
+
+                                <td>{{ shipment.weight }} kg</td>
 
                                 <td>
                                     <span class="status {{ shipment.status|lower|replace(' ', '-') }}">
@@ -130,7 +136,15 @@
                                     </span>
                                 </td>
                             </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="5">No shipments registered yet.</td>
+                            </tr>
+
                             {% endfor %}
+                            
                         </tbody>
                     </table>
                 </div>
