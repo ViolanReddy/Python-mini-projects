@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import math
 from flask import (
     Flask, 
     render_template, 
@@ -15,6 +16,20 @@ app.secret_key = "dhl-development-secret-key"
 
 #Database configuration
 DATABASE = os.path.join(app.instance_path, "dhl.db")
+
+# DHL PRICING CONFIGURATION
+
+PRICE_PER_KG = 20.00
+
+PRICE_PER_KM = 2.00
+
+INITIAL_DISCOUNT = 5.0
+
+DISCOUNT_INCREMENT = 1.5
+
+DISCOUNT_DISTANCE_INTERVAL = 50
+
+MAX_DELIVERY_DISTANCE = 1000
 
 #DATABASE CONNECTION
 def get_db():
