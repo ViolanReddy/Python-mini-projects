@@ -14,7 +14,7 @@ app = Flask(__name__)
 
 app.secret_key = "dhl-development-secret-key"
 
-#Database configuration
+# Database configuration
 DATABASE = os.path.join(app.instance_path, "dhl.db")
 
 # DHL PRICING CONFIGURATION
@@ -31,7 +31,7 @@ DISCOUNT_DISTANCE_INTERVAL = 50
 
 MAX_DELIVERY_DISTANCE = 1000
 
-#DATABASE CONNECTION
+# DATABASE CONNECTION
 def get_db():
     connection = sqlite3.connect(DATABASE)
 
@@ -41,7 +41,24 @@ def get_db():
 
     return connection
 
-#CREATE DATABASE TABLES
+# DELIVERY CHARGE CALCULATOR
+def calculate_delivery_charge(weight, distance):
+    # Validate input
+    if not math.isfinite(weight) or not math.isfinite(distance):
+        raise ValueError("Weight and distance must be valid numbers.")
+
+    if weight <= 0:
+        raise ValueError("Parcel weight must be greater than zero.")
+
+    if distance <= 0:
+        raise ValueError("Delivery distance must be greater than zero.")
+
+    if distance > MAX_DELIVERY_DISTANCE:
+        raise ValueError("Maximum delivery distance is 1000 Km.")
+
+    # step1: Calculate package price
+
+# CREATE DATABASE TABLES
 def init_db():
     os.makedirs(app.instance_path, exist_ok=True)
 
@@ -76,7 +93,7 @@ def init_db():
 
     connection.close()
 
-#DASHBOARD
+# DASHBOARD
 @app.route("/")
 def home():
 
@@ -128,7 +145,7 @@ def home():
         shipments=recent_shipments
     )
 
-#CUSTOMER REGISTRATION
+# CUSTOMER REGISTRATION
 @app.route("/customers", methods=["GET", "POST"])
 def customers():
     if request.method == "POST":
@@ -176,7 +193,7 @@ def customers():
         customers=customer_list
     )
 
-#PARCEL REGISTRATION
+# PARCEL REGISTRATION
 @app.route("/parcels", methods=["GET", "POST"])
 def parcels():
     if request.method == "POST":
