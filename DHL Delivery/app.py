@@ -56,8 +56,44 @@ def calculate_delivery_charge(weight, distance):
     if distance > MAX_DELIVERY_DISTANCE:
         raise ValueError("Maximum delivery distance is 1000 Km.")
 
-    # step1: Calculate package price
+    # Step 1: Calculate package price
+    package_price = weight * PRICE_PER_KG
 
+    # Step 2: Calculate distance charge
+    distance_charge = distance * PRICE_PER_KG
+
+    # Step 3: Determine discount eligibility
+    discount_percentage = 0.0
+
+    if weight < 50 and distance > 100:
+        additional_distance = distance - 100
+
+        completed_intervals = (
+            additional_distance // DISCOUNT_DISTANCE_INTERVAL
+        )
+
+        discount_percentage = (
+            INITIAL_DISCOUNT + completed_intervals * DISCOUNT_INCREMENT
+        )
+
+    # Step 4: Calculate discount amount
+    discount_amount = (
+        package_price * discount_percentage / 100
+    )
+
+    # Step 5: Calculate final delivery charge
+    total_charge = (
+        package_price + distance_charge - discount_amount
+    )
+
+    # Return calculated amounts
+    return {
+        "package_price": round(package_price, 2),
+        "distance_charge": round(distance_charge, 2),
+        "discount_percentage": round(discount_percentage, 2),
+        "discount_amount": round(discount_amount, 2),
+        "total_charge": round(total_charge, 2)
+    }
 # CREATE DATABASE TABLES
 def init_db():
     os.makedirs(app.instance_path, exist_ok=True)
