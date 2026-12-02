@@ -118,13 +118,40 @@ def init_db():
             weight REAL NOT NULL,
             destination TEXT NOT NULL,
             distance REAL NOT NULL,
+            package_price REAL NOT NULL DEFAULT 0,
+            distance_charge REAL NOT NULL DEFAULT 0,
+            discount_percentage REAL NOT NULL DEFAULT 0,
+            discount_amount REAL NOT NULL DEFAULT 0,
+            total_charge REAL NOT NULL DEFAULT 0,
             status TEXT DEFAULT 'Pending',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (customer(id))
-                REFERENCES customer(id)
+            FOREIGN KEY (customer_id)
+                REFERENCES customers(id)
         );
     """)
+    # add pricing columns to existing Db without
+    # deleting previously registered parcels.
+    existing_columns = {
+        row["name"]
+        for row in connection.execute(
+            "PRAGMA table_info(parcels)"
+        ).fetchall()
+    }
 
+    new_columns = {
+        "package_price": "REAL NOT NULL DEFAULT 0",
+        "distance_charge": "REAL NOT NULL DEFAULT 0",
+        "discount_percentage": "REAL NOT NULL DEFAULT 0",
+        "discount_amount": "REAL NOT NULL DEFAULT 0",
+        "total_charge": "REAL NOT NULL DEFAULT 0"
+    }
+
+    for column_name, column_type in new_columns.items():
+        if column_name not in existing_columns:
+            connection.execute(
+                f"ALTER TABLE parcels ADD COLUMN "
+                f"{column_name} {column_type}"
+            )
     connection.commit()
 
     connection.close()
