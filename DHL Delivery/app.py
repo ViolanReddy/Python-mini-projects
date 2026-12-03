@@ -152,6 +152,7 @@ def init_db():
                 f"ALTER TABLE parcels ADD COLUMN "
                 f"{column_name} {column_type}"
             )
+           
     connection.commit()
 
     connection.close()
@@ -259,107 +260,19 @@ def customers():
 # PARCEL REGISTRATION
 @app.route("/parcels", methods=["GET", "POST"])
 def parcels():
+    """STEP 6 edit this function with codex code"""
     if request.method == "POST":
+        customer_id = request.form.get(
+            "customer_id", ""
+        ).strip()
 
-        customer_id = request.form.get("customer_id", "").strip()
-        description = request.form.get("description", "").strip()
-        destination = request.form.get("destination", "").strip()
+        description = request.form.get(
+            "description", ""
+        ).strip()
 
-        try:
-            weight = float(request.form.get("weight", ""))
-            distance = float(request.form.get("distance", ""))
-
-            if weight <= 0 or distance <= 0:
-                raise ValueError
-
-        except ValueError:
-
-            flash(
-                "Please enter valid positive numbers for weight and distance.",
-                "error"
-            )
-
-            return redirect(url_for("parcels"))
-
-        if distance > 1000:
-
-            flash(
-                "Parcels cannot be transported more than 1000 km.",
-                "error"
-            )
-
-            return redirect(url_for("parcels"))
-
-        if not all([customer_id, description, destination]):
-
-            flash("Please complete all required fields.", "error")
-
-            return redirect(url_for("parcels"))
-
-        connection = get_db()
-
-        customer = connection.execute(
-            "SELECT id FROM customers WHERE id = ?",
-            (customer_id,)
-        ).fetchone()
-
-        if customer is None:
-
-            connection.close()
-
-            flash("Please select a valid customer.", "error")
-
-            return redirect(url_for("parcels"))
-
-        connection.execute("""
-            INSERT INTO parcels
-            (customer_id, description, weight, destination, distance)
-
-            VALUES (?, ?, ?, ?, ?)
-        """, (
-            customer_id,
-            description,
-            weight,
-            destination,
-            distance
-        ))
-
-        connection.commit()
-
-        connection.close()
-
-        flash("Parcel successfully registered!", "success")
-
-        return redirect(url_for("parcels"))
-
-    connection = get_db()
-
-    customer_list = connection.execute("""
-        SELECT * FROM customers
-        ORDER BY first_name
-    """).fetchall()
-
-    parcel_list = connection.execute("""
-        SELECT
-            parcels.*,
-            customers.first_name,
-            customers.last_name
-
-        FROM parcels
-
-        JOIN customers
-        ON parcels.customer_id = customers.id
-
-        ORDER BY parcels.id DESC
-    """).fetchall()
-
-    connection.close()
-
-    return render_template(
-        "parcels.html",
-        customers=customer_list,
-        parcels=parcel_list
-    )
+        destination = request.form.get(
+            "destination", ""
+        ).strip()
 """
 @app.route("/")
 def home():
