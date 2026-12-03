@@ -363,7 +363,34 @@ def parcels():
         return redirect(url_for("parcels"))
 
     # Retrieve registered customers and parcels
-    
+    connection = get_db()
+
+    customer_list = connection.execute("""
+        SELECT * FROM customers
+        ORDER BY first_name
+    """).fetchall()
+
+    parcel_list = connection.execute("""
+        SELECT
+            parcels.*,
+            customers.first_name,
+            customers.last_name
+        
+        FROM parcels
+        
+        JOIN customers
+        ON parcels.customer_id = customers.id
+        
+        ORDER BY parcels.id DESC
+    """).fetchall()
+
+    connection.close()
+
+    return render_template(
+        "parcels.html",
+        customers=customer_list,
+        parcels=parcel_list
+    )
 """
 @app.route("/")
 def home():
