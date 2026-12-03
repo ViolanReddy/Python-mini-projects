@@ -273,6 +273,97 @@ def parcels():
         destination = request.form.get(
             "destination", ""
         ).strip()
+
+        if not all([customer_id, description, destination]):
+            flash("Please complete all required field.", "error")
+
+            return redirect(url_for("parcels"))
+
+        try:
+            weight = float(request.form.get("weight", ""))
+
+            distance = float(request.form.get("distance", ""))
+
+            if not math.isfinite(weight) or not math.isfinite(distance):
+                raise ValueError
+
+            if weight <= 0 or distance <= 0:
+                raise ValueError
+
+            if distance > MAX_DELIVERY_DISTANCE:
+                flash(
+                    "Parcels cannot travel more than 1000Km.", "error"
+                )
+
+                return redirect(url_for(parcels))
+
+        except (ValueError, TypeError):
+            flash(
+                "Please enter valid positive weight and distance values.", "error"
+            )
+
+            return redirect(url_for("parcels"))
+
+        # Calculate delivery charges
+        charges = calculate_delivery_charge(weight, distance)
+
+        connection = get_db()
+
+        customer = connection.execute(
+            "SELECT id FROM customers WHERE id = ?",
+            (customer_id)
+        ).fetchone()
+
+        if customer is None:
+            connection.close()
+
+            flash("Please select a valid customer.", "error")
+
+            return redirect(url_for("parcels"))
+
+        # Save parcel and calculated charges
+        connection.execute("""
+            INSERT INTO parcels(
+                customer_id,
+                description,
+                weight,
+                destination,
+                distance,
+                package_price,
+                distance_charge,
+                discount_percentage,
+                discount_amount,
+                total_charge
+            )
+            
+            VALUES(?,?,?,?,?,?,?,?,?,?)
+        """, (
+            customer_id,
+            description,
+            weight,
+            destination,
+            distance,
+            charges["package_price"],
+            charges["distance_charge"],
+            charges["discount_percentage"],
+            charges["discount_amount"],
+            charges["total_charge"]
+        ))
+
+        connection.commit()
+
+        connection.close()
+
+        flash(
+            f"Parcels registered successfully!"
+            f"Delivery charge: R{charges['total_charge']:.2f}",
+            "success"
+        )
+
+        return redirect(url_for("parcels"))
+
+    # Retrieve registered customers and parcels
+    
 """
 @app.route("/")
 def home():
