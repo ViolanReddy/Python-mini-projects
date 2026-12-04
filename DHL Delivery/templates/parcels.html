@@ -223,6 +223,28 @@
                             <td>{{ parcel.distance }} km</td>
 
                             <td>
+                                R{{ "%.2f"|format(parcel.package_price) }}
+                            </td>
+                            
+                            <td>
+                                R{{ "%.2f"|format(parcel.distance_charge) }}
+                            </td>
+
+                            <td>
+                                {{ "%.1f"|format(parcel.discount_percentage) }}
+                                <br>
+                                <small>
+                                    -R{{ "%.2f"|format(parcel.discount_amount) }}
+                                </small>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    R{{ "%.2f"|format(parcel.total_charge) }}
+                                </strong>
+                            </td>
+
+                            <td>
                                 <span class="status pending">
                                     {{ parcel.status }}
                                 </span>
@@ -233,7 +255,7 @@
                         {% else %}
 
                         <tr>
-                            <td colspan="7">No parcels registered yet.</td>
+                            <td colspan="11">No parcels registered yet.</td>
                         </tr>
 
                         {% endfor %}
