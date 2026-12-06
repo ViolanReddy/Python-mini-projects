@@ -356,7 +356,7 @@ def parcels():
 
         flash(
             f"Parcels registered successfully!"
-            f"Delivery charge: R{charges['total_charge']:.2f}",
+            f"/nDelivery charge: R{charges['total_charge']:.2f}", """start from here dec6"""
             "success"
         )
 

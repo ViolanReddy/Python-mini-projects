@@ -161,7 +161,13 @@ body {
 .action-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 13px;
+}
+
+.action-btn {
+    background-color: #777;
+    padding: 14px 21px;
+    border-radius: 6px;
 }
 
 .action-button {
@@ -172,11 +178,14 @@ body {
     border-radius: 6px;
     font-size: 13px;
     font-weight: bold;
+    
 }
 
 .action-button.secondary {
     background: #ffcc00;
     color: #222;
+    gap: 13px;
+    margin: 6px;
 }
 
 

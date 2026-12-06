@@ -27,6 +27,11 @@
             <a href="/">Dashboard</a>
             <a href="/customers">Customers</a>
             <a href="/parcels" class="active">Register Parcel</a>
+            <a href="#">Shipment</a>
+            <a href="#">Waybills</a>
+            <a href="#">Vehicles</a>
+            <a href="#">Drivers</a>
+            <a href="#">Mileage Reports</a>
         </nav>
 
         <div class="sidebar-footer">
@@ -195,6 +200,11 @@
                             <th>Weight</th>
                             <th>Destination</th>
                             <th>Distance</th>
+                            <th>Package Price</th>
+                            <th>Distance Price</th>
+                            <th>Discount percentage</th>
+                            <th>Discount amount</th>
+                            <th>Total</th>
                             <th>Status</th>
                         </tr>
 
@@ -231,11 +241,11 @@
                             </td>
 
                             <td>
-                                {{ "%.1f"|format(parcel.discount_percentage) }}
-                                <br>
-                                <small>
-                                    -R{{ "%.2f"|format(parcel.discount_amount) }}
-                                </small>
+                                {{ "%.1f"|format(parcel.discount_percentage) }}    
+                            </td>
+
+                            <td>
+                                -R{{ "%.2f"|format(parcel.discount_amount) }}
                             </td>
 
                             <td>
