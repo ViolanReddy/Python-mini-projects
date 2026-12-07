@@ -412,6 +412,54 @@ def parcels():
         customers=customer_list,
         parcels=parcel_list
     )
+
+# Driver Registration
+@app.route("/drivers", methods=["GET", "POST"])
+def drivers():
+    if request.method == "POST":
+
+        first_name = request.form.get("first_name", "").strip()
+        last_name = request.form.get("last_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        employee_number = request.form.get("employee_number", "").strip()
+
+        if not all ([first_name, last_name, phone, employee_number]):
+            flash("Please complete all fields", "error")
+            return redirect(url_for("drivers"))
+
+        connection = get_db()
+
+        try:
+            connection.execute(
+                """
+                INSERT INTO drivers
+                (first_name, last_name, phone, employee_number)
+                VALUES (?, ?, ?, ?)
+                """,
+                (first_name, last_name, phone, employee_number)
+            )
+
+            connection.commit()
+            flash("Driver registered successfully!", "success")
+
+        except sqlite3.IntegrityError:
+            flash("This employee number is already registered.", "error")
+
+        finally:
+            connection.close()
+
+        return redirect(url_for("drivers"))
+
+    connection = get_db()
+
+    driver_list = connection.execute (
+        "SELECT * FROM drivers ORDER BY id DESC"
+    ).fetchall()
+
+    connection.close()
+
+    return render_template("drivers.html", drivers=driver_list)
+
 """
 @app.route("/")
 def home():
