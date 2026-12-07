@@ -128,7 +128,28 @@ def init_db():
             FOREIGN KEY (customer_id)
                 REFERENCES customers(id)
         );
+
+        CREATE TABLE IF NOT EXISTS drivers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            first_name TEXT NOT NULL,
+            last_name TEXT NOT NULL,
+            phone TEXT NOT NULL,
+            employee_number TEXT UNIQUE NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Available',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS vehicles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            registration_number TEXT UNIQUE NOT NULL,
+            make TEXT NOT NULL,
+            model TEXT NOT NULL,
+            vehicle_type TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Available',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
     """)
+    
     # add pricing columns to existing Db without
     # deleting previously registered parcels.
     existing_columns = {
@@ -356,7 +377,7 @@ def parcels():
 
         flash(
             f"Parcels registered successfully!"
-            f"/nDelivery charge: R{charges['total_charge']:.2f}", """start from here dec6"""
+            f"/nDelivery charge: R{charges['total_charge']:.2f}",
             "success"
         )
 
